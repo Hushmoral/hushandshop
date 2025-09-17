@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin - Hush & Shop</title>
+<style>body{font-family:Arial,sans-serif;padding:20px;background:#f4f6f8}#content{max-width:900px;margin:20px auto;background:#fff;padding:20px;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,.08)}table{width:100%;border-collapse:collapse}th,td{border:1px solid #eee;padding:8px;text-align:left}th{background:#333;color:#fff}</style>
+</head><body>
+<div id="content">
+  <h1>Admin - Orders</h1>
+  <div id="login">
+    <input type="password" id="pass" placeholder="Enter admin password">
+    <button id="loginBtn">Login</button>
+    <p style="color:red" id="err"></p>
+  </div>
+  <div id="orders" style="display:none">
+    <button id="download">Download CSV</button>
+    <table id="table"><thead><tr><th>Product(s)</th><th>Total</th><th>Date</th></tr></thead><tbody></tbody></table>
+  </div>
+</div>
+<script>
+const ADMIN_PASS = "admin123"; // change after deploy
+document.getElementById('loginBtn').onclick = ()=>{
+  const v=document.getElementById('pass').value;
+  if(v===ADMIN_PASS){ document.getElementById('login').style.display='none'; document.getElementById('orders').style.display='block'; loadOrders(); }
+  else document.getElementById('err').innerText='Invalid password';
+};
+function loadOrders(){
+  const last = JSON.parse(localStorage.getItem('lastOrder')||'[]');
+  const tbody=document.querySelector('#table tbody');
+  tbody.innerHTML='';
+  if(last.length>0){
+    const names=last.map(i=>`${i.name} x ${i.quantity}`).join('; ');
+    const total = last.reduce((s,i)=>s+i.price*i.quantity,0).toFixed(2);
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td>${names}</td><td>$${total}</td><td>${new Date().toLocaleString()}</td>`;
+    tbody.appendChild(tr);
+  } else {
+    tbody.innerHTML='<tr><td colspan="3">No orders captured locally.</td></tr>';
+  }
+}
+document.getElementById('download').onclick = ()=>{
+  const rows = [['Products','Total','Date']];
+  const tbody=document.querySelectorAll('#table tbody tr');
+  tbody.forEach(r=>{ const cols=r.querySelectorAll('td'); rows.push([cols[0].innerText,cols[1].innerText,cols[2].innerText]); });
+  const csv = rows.map(r=>r.map(c=>`"${c.replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob = new Blob([csv], {type:'text/csv'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='orders.csv'; a.click();
+};
+</script>
+</body></html>

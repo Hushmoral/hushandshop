@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Hush & Shop Ltd</title>
+  <style>
+    body{font-family:Arial, sans-serif; background:#f4f6f8; margin:0; padding:20px;}
+    header{display:flex;justify-content:space-between;align-items:center;max-width:1100px;margin:0 auto;}
+    h1{color:#0070f3;}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;max-width:1100px;margin:20px auto;}
+    .card{background:#fff;padding:12px;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,.08);}
+    img{width:100%;height:160px;object-fit:cover;border-radius:6px;background:#eee;}
+    .price{font-weight:bold;margin-top:8px;}
+    button{background:#0070f3;color:#fff;border:0;padding:10px;border-radius:6px;cursor:pointer;width:100%;}
+    nav a{margin-left:12px;color:#0070f3;text-decoration:none;}
+    .cart-link{background:#fff;padding:8px;border-radius:6px;border:1px solid #ddd;}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Hush & Shop Ltd</h1>
+    <div>
+      <a class="cart-link" href="checkout.html">Checkout (<span id="cartCount">0</span>)</a>
+      <a href="admin.html" style="margin-left:8px">Admin</a>
+    </div>
+  </header>
+
+  <section class="grid" id="products">
+    <!-- Products injected by JS -->
+  </section>
+
+<script>
+const products = [
+  {id:1, name:"T-Shirt", price:20, img:"images/fashion/product1.jpg", category:"Fashion"},
+  {id:2, name:"Jeans", price:40, img:"images/fashion/product2.jpg", category:"Fashion"},
+  {id:3, name:"Sneakers", price:60, img:"images/fashion/product3.jpg", category:"Fashion"},
+  {id:4, name:"Smartphone", price:500, img:"images/electronics/product4.jpg", category:"Electronics"},
+  {id:5, name:"Laptop", price:900, img:"images/electronics/product5.jpg", category:"Electronics"},
+  {id:6, name:"Headphones", price:120, img:"images/electronics/product6.jpg", category:"Electronics"},
+  {id:7, name:"Fresh Fruits", price:10, img:"images/groceries/product7.jpg", category:"Groceries"},
+  {id:8, name:"Vegetables", price:15, img:"images/groceries/product8.jpg", category:"Groceries"},
+  {id:9, name:"Coffee", price:8, img:"images/groceries/product9.jpg", category:"Groceries"}
+];
+
+function render(){
+  const container=document.getElementById('products');
+  container.innerHTML='';
+  products.forEach(p=>{
+    const el=document.createElement('div');
+    el.className='card';
+    el.innerHTML=`<img src="${p.img}" alt="${p.name}"><h3>${p.name}</h3><div class="price">$${p.price.toFixed(2)}</div><button data-id="${p.id}">Add to cart</button>`;
+    container.appendChild(el);
+  });
+  updateCartCount();
+}
+
+function getCart(){return JSON.parse(localStorage.getItem('cart')||'[]');}
+function saveCart(c){localStorage.setItem('cart',JSON.stringify(c)); updateCartCount();}
+function updateCartCount(){const c=getCart(); const count=c.reduce((s,i)=>s+i.quantity,0); document.getElementById('cartCount').innerText=count;}
+document.addEventListener('click', e=>{
+  if(e.target.tagName==='BUTTON' && e.target.dataset.id){
+    const id=Number(e.target.dataset.id);
+    const p=products.find(x=>x.id===id);
+    const cart=getCart();
+    const item=cart.find(i=>i.id===id);
+    if(item) item.quantity++;
+    else cart.push({id:p.id,name:p.name,price:p.price,quantity:1});
+    saveCart(cart);
+    alert(p.name+' added to cart');
+  }
+});
+render();
+</script>
+</body>
+</html>
